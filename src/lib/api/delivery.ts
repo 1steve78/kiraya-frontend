@@ -72,3 +72,23 @@ export const markDelivered = async (deliveryId: number): Promise<Delivery> => {
   });
   return mapOrderToDelivery(response);
 };
+
+export interface DeliveryOfferItem {
+  id: number;
+  deliveryId: number;
+  partnerId: number;
+  status: 'PENDING' | 'ACCEPTED' | 'REJECTED' | 'EXPIRED';
+  expiresAt: string;
+}
+
+export const getPendingOffers = async (): Promise<DeliveryOfferItem[]> => {
+  return await apiClient.get('/delivery-offers/pending');
+};
+
+export const acceptDeliveryOffer = async (offerId: number): Promise<DeliveryOfferItem> => {
+  return await apiClient.post(`/delivery-offers/${offerId}/accept`);
+};
+
+export const rejectDeliveryOffer = async (offerId: number): Promise<DeliveryOfferItem> => {
+  return await apiClient.post(`/delivery-offers/${offerId}/reject`);
+};

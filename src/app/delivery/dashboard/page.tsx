@@ -52,7 +52,7 @@ export default function DeliveryDashboardPage() {
   useEffect(() => {
     if (!lastEvent) return;
 
-    if (lastEvent.type === 'NEW_DELIVERY') {
+    if (lastEvent.type === 'NEW_DELIVERY' || lastEvent.type === 'DELIVERY_OFFER_CREATED') {
       getAvailableDeliveries().then(deliveries => {
         setAvailableDeliveries(deliveries.length > 0 ? deliveries : FALLBACK_AVAILABLE);
       }).catch(console.error);

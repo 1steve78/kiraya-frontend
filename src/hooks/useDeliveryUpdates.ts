@@ -2,12 +2,15 @@ import { useEffect, useState, useRef } from 'react';
 import { createStompClient } from '@/lib/websocket/stompClient';
 
 export interface DeliveryEvent {
-  type: 'NEW_DELIVERY' | 'DELIVERY_ASSIGNED' | 'DELIVERY_STATUS_CHANGED' | 'DELIVERY_CANCELLED';
+  type: 'NEW_DELIVERY' | 'DELIVERY_ASSIGNED' | 'DELIVERY_STATUS_CHANGED' | 'DELIVERY_CANCELLED' | 'DELIVERY_OFFER_CREATED';
   timestamp: string;
   data: {
-    orderId: number;
-    status: string;
+    orderId?: number;
+    deliveryId?: number;
+    offerId?: number;
+    status?: string;
     deliveryPartnerId?: number;
+    [key: string]: any;
   };
 }
 
@@ -44,8 +47,12 @@ export function useDeliveryUpdates() {
         handleMessage(message.body);
       });
 
-      // Listen to personal queue
+      // Listen to personal queues
       client.subscribe('/user/queue/delivery-orders', (message) => {
+        handleMessage(message.body);
+      });
+
+      client.subscribe('/user/queue/delivery-offers', (message) => {
         handleMessage(message.body);
       });
     };
