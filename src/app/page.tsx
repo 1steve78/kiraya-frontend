@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useCallback } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useAuth } from "@/hooks/useAuth";
 import {
   MapPin,
   ChevronDown,
@@ -148,26 +149,16 @@ export default function HomePage() {
   const [cartQuantities, setCartQuantities] = useState<Record<string, number>>({});
   const [activeTab, setActiveTab] = useState<"home" | "search" | "orders" | "account">("home");
 
-  // Auth state — read from localStorage
-  const [authUser, setAuthUser] = useState<{ name: string; role: string; shopId?: number } | null>(null);
-
-  useEffect(() => {
-    try {
-      const token = localStorage.getItem('token');
-      const raw = localStorage.getItem('kiraya_auth_user');
-      if (token && raw) setAuthUser(JSON.parse(raw));
-    } catch { /* ignore */ }
-  }, []);
+  // Auth state — read via useAuth()
+  const { user, isAuthenticated, logout } = useAuth();
 
   const handleLogout = useCallback(() => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('kiraya_auth_user');
-    setAuthUser(null);
+    logout();
     router.refresh();
-  }, [router]);
+  }, [logout, router]);
 
-  const isShopOwner = authUser?.role === 'SHOP_OWNER' || authUser?.role === 'SHOP_STAFF';
-  const isDelivery  = authUser?.role === 'DELIVERY_PARTNER';
+  const isShopOwner = isAuthenticated && (user.role === 'SHOP_OWNER' || user.role === 'SHOP_STAFF');
+  const isDelivery  = isAuthenticated && user.role === 'DELIVERY_PARTNER';
 
   const toggleFavorite = (id: string) => {
     setFavorites((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -214,7 +205,7 @@ export default function HomePage() {
               <ShoppingBag className="w-4 h-4" /> My Deliveries
             </Link>
           )}
-          {authUser && !isShopOwner && !isDelivery && (
+          {isAuthenticated && !isShopOwner && !isDelivery && (
             <Link href="/orders/101" className="text-slate-600 hover:text-slate-900 hover:bg-slate-100 px-4 py-2 rounded-full text-sm font-medium transition-colors">
               My Orders
             </Link>
@@ -222,13 +213,13 @@ export default function HomePage() {
         </nav>
 
         <div className="flex items-center gap-2">
-          {authUser ? (
+          {isAuthenticated ? (
             <>
               <span className="text-sm font-semibold text-slate-700 px-2">
-                👋 {authUser.name.split(' ')[0]}
+                👋 {user.name.split(' ')[0]}
               </span>
               <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-[#004b1e] border border-emerald-200 uppercase tracking-wider">
-                {authUser.role.replace('_', ' ')}
+                {user.role.replace('_', ' ')}
               </span>
               <button
                 onClick={handleLogout}
@@ -259,10 +250,10 @@ export default function HomePage() {
             <ChevronDown className="w-4 h-4 text-slate-500" />
           </div>
         </div>
-        {authUser ? (
+        {isAuthenticated ? (
           <div className="flex items-center gap-2">
             <span className="text-xs font-bold text-[#004b1e] bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full uppercase">
-              {authUser.role.split('_')[0]}
+              {user.role.split('_')[0]}
             </span>
             <button onClick={handleLogout} className="bg-slate-100 p-2 rounded-full text-slate-700 hover:bg-red-100 hover:text-red-600 transition-colors">
               <User className="w-5 h-5" />
@@ -594,7 +585,7 @@ export default function HomePage() {
           <span className="text-[11px] mt-0.5">Orders</span>
         </Link>
 
-        {authUser ? (
+        {isAuthenticated ? (
           <button
             onClick={handleLogout}
             className={`flex flex-col items-center justify-center rounded-full px-4 py-1.5 transition-all text-red-500 hover:bg-red-50`}

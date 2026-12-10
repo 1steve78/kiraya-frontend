@@ -4,6 +4,16 @@ import { jwtDecode } from 'jwt-decode';
 import { AuthUser, UserRole } from '@/types/auth';
 import { loginApi, logoutApi, LoginCredentials } from '@/lib/api/auth';
 
+interface JwtPayload {
+  sub: string;       // email
+  id: number;        // userId
+  role: string;
+  name: string;
+  shopId?: number;
+  partnerId?: number;
+  exp: number;
+}
+
 const DEFAULT_SHOP_OWNER: AuthUser = {
   id: 1,
   name: 'Yasin (Shop Owner)',
@@ -22,14 +32,15 @@ export function useAuth() {
     try {
       const storedToken = localStorage.getItem('token');
       if (storedToken) {
-        const decodedToken: any = jwtDecode(storedToken);
-        if (decodedToken.exp > Date.now() / 1000) {
-          const restoredUser = {
-            id:     decodedToken.id || 0,
-            name:   decodedToken.name || '',
-            email:  decodedToken.sub || '',
-            role:   decodedToken.role as UserRole,
-            shopId: decodedToken.shopId,
+        const decoded = jwtDecode<JwtPayload>(storedToken);
+        if (decoded.exp > Date.now() / 1000) {
+          const restoredUser: AuthUser = {
+            id: decoded.id,
+            email: decoded.sub,
+            name: decoded.name,
+            role: decoded.role as UserRole,
+            shopId: decoded.shopId ?? null,
+            partnerId: decoded.partnerId ?? null,
           };
           setUser(restoredUser);
           setIsAuthenticated(true);
@@ -56,7 +67,8 @@ export function useAuth() {
     const result = await loginApi(credentials);
     const authUser: AuthUser = {
       ...result.user,
-      shopId: (result.user as AuthUser & { shopId?: number }).shopId ?? undefined,
+      shopId: (result.user as AuthUser & { shopId?: number | null }).shopId ?? null,
+      partnerId: (result.user as AuthUser & { partnerId?: number | null }).partnerId ?? null,
     };
     setUser(authUser);
     setIsAuthenticated(true);

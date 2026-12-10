@@ -30,19 +30,22 @@ export async function loginApi(credentials: LoginCredentials): Promise<LoginResu
   // Decode token to get single source of truth
   const decodedToken: any = jwtDecode(response.token);
   console.log('[Auth] 🔓 Decoded JWT claims →', {
-    sub:    decodedToken.sub,
-    role:   decodedToken.role,
-    name:   decodedToken.name,
-    shopId: decodedToken.shopId ?? null,
-    exp:    new Date(decodedToken.exp * 1000).toLocaleString(),
+    id:        decodedToken.id ?? null,
+    sub:       decodedToken.sub,
+    role:      decodedToken.role,
+    name:      decodedToken.name,
+    shopId:    decodedToken.shopId ?? null,
+    partnerId: decodedToken.partnerId ?? null,
+    exp:       new Date(decodedToken.exp * 1000).toLocaleString(),
   });
 
   const authUser: AuthUser = {
-    id:     decodedToken.id || 0,
-    name:   decodedToken.name || '',
-    email:  decodedToken.sub  || '',
-    role:   decodedToken.role as UserRole,
-    shopId: decodedToken.shopId,
+    id:        decodedToken.id || 0,
+    name:      decodedToken.name || '',
+    email:     decodedToken.sub  || '',
+    role:      decodedToken.role as UserRole,
+    shopId:    decodedToken.shopId ?? null,
+    partnerId: decodedToken.partnerId ?? null,
   };
 
   console.log('[Auth] 👤 Auth user built →', authUser);

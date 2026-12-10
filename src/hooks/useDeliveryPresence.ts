@@ -20,8 +20,9 @@ export function useDeliveryPresence() {
       const token = localStorage.getItem('token');
       if (token) {
         const decodedToken: any = jwtDecode(token);
-        if (decodedToken.id) {
-          partnerIdRef.current = decodedToken.id;
+        const partnerId = decodedToken.partnerId ?? decodedToken.id;
+        if (partnerId) {
+          partnerIdRef.current = partnerId;
         }
       }
     } catch (err) {

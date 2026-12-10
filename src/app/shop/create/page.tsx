@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Store, Loader2, AlertCircle, MapPin, Phone, CheckCircle2 } from 'lucide-react';
+import { Store, Loader2, AlertCircle, MapPin, Phone, CheckCircle2, LocateFixed } from 'lucide-react';
 import { createShopApi } from '@/lib/api/shop-setup';
 import { AuthGuard } from '@/components/auth/AuthGuard';
 
@@ -13,16 +13,56 @@ function CreateShopForm() {
   const [name, setName] = useState('');
   const [address, setAddress] = useState('');
   const [phone, setPhone] = useState('');
+  const [latitude, setLatitude] = useState<number | ''>('');
+  const [longitude, setLongitude] = useState<number | ''>('');
+  const [isLocating, setIsLocating] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const handleUseCurrentLocation = () => {
+    if (!navigator.geolocation) {
+      setError('Geolocation is not supported by your browser.');
+      return;
+    }
+    setIsLocating(true);
+    setError(null);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setLatitude(Number(pos.coords.latitude.toFixed(6)));
+        setLongitude(Number(pos.coords.longitude.toFixed(6)));
+        setIsLocating(false);
+      },
+      (geoErr) => {
+        setError(geoErr.message || 'Unable to retrieve your current location.');
+        setIsLocating(false);
+      }
+    );
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsLoading(true);
     setError(null);
 
+    if (
+      latitude === '' ||
+      longitude === '' ||
+      Number.isNaN(Number(latitude)) ||
+      Number.isNaN(Number(longitude))
+    ) {
+      setError('Please provide valid latitude and longitude coordinates.');
+      return;
+    }
+
+    setIsLoading(true);
+
     try {
-      await createShopApi({ name, address, phone });
+      await createShopApi({
+        name,
+        address,
+        phone,
+        latitude: Number(latitude),
+        longitude: Number(longitude),
+      });
       // Fresh token (with shopId) is now saved in localStorage by createShopApi.
       // Redirect to dashboard.
       router.replace('/shop/dashboard');
@@ -119,6 +159,64 @@ function CreateShopForm() {
                 placeholder="e.g. +91 98765 43210"
                 className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 focus:border-[#006e2f] focus:ring-3 focus:ring-emerald-500/20 outline-none transition-all text-sm text-slate-900 placeholder:text-slate-400"
               />
+            </div>
+          </div>
+
+          {/* Shop Coordinates */}
+          <div>
+            <div className="flex items-center justify-between mb-1.5">
+              <label className="block text-sm font-semibold text-slate-700">
+                Shop Coordinates
+              </label>
+              <button
+                type="button"
+                onClick={handleUseCurrentLocation}
+                disabled={isLocating}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#006e2f] hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 disabled:opacity-60 px-2.5 py-1 rounded-lg transition-colors cursor-pointer"
+              >
+                {isLocating ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <LocateFixed className="w-3.5 h-3.5" />
+                )}
+                <span>Use Current Location</span>
+              </button>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label htmlFor="latitude" className="block text-xs font-medium text-slate-500 mb-1">
+                  Latitude
+                </label>
+                <input
+                  id="latitude"
+                  type="number"
+                  step="any"
+                  min={-90}
+                  max={90}
+                  value={latitude}
+                  onChange={(e) => setLatitude(e.target.value === '' ? '' : Number(e.target.value))}
+                  required
+                  placeholder="12.9716"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-[#006e2f] focus:ring-3 focus:ring-emerald-500/20 outline-none transition-all text-sm text-slate-900 placeholder:text-slate-400"
+                />
+              </div>
+              <div>
+                <label htmlFor="longitude" className="block text-xs font-medium text-slate-500 mb-1">
+                  Longitude
+                </label>
+                <input
+                  id="longitude"
+                  type="number"
+                  step="any"
+                  min={-180}
+                  max={180}
+                  value={longitude}
+                  onChange={(e) => setLongitude(e.target.value === '' ? '' : Number(e.target.value))}
+                  required
+                  placeholder="77.5946"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-[#006e2f] focus:ring-3 focus:ring-emerald-500/20 outline-none transition-all text-sm text-slate-900 placeholder:text-slate-400"
+                />
+              </div>
             </div>
           </div>
 

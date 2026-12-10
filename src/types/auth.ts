@@ -11,5 +11,6 @@ export interface AuthUser {
   name: string;
   email: string;
   role: UserRole;
-  shopId?: number;
+  shopId?: number | null;
+  partnerId?: number | null;
 }
