@@ -127,4 +127,17 @@ export const apiClient = {
     });
     return handleResponse<T>(response);
   },
+
+  async delete<T = void>(endpoint: string, options?: RequestInit): Promise<T> {
+    const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+      method: 'DELETE',
+      ...options,
+      headers: {
+        'Content-Type': 'application/json',
+        ...getAuthHeader(),
+        ...(options?.headers || {}),
+      },
+    });
+    return handleResponse<T>(response);
+  },
 };

@@ -35,12 +35,14 @@ export const NAVIGATION_CONFIG: Record<UserRole, NavItem[]> = {
     { name: 'Orders', href: '/shop/dashboard/orders', icon: ListOrdered },
     { name: 'Products', href: '/shop/dashboard/products', icon: ShoppingBag },
     { name: 'Categories', href: '/shop/dashboard/categories', icon: Tags },
+    { name: 'Inventory', href: '/shop/dashboard/inventory', icon: Package },
     { name: 'Settings', href: '/shop/dashboard/settings', icon: Settings },
   ],
   SHOP_STAFF: [
     { name: 'Dashboard', href: '/shop/dashboard', icon: LayoutDashboard },
     { name: 'Orders', href: '/shop/dashboard/orders', icon: ListOrdered },
     { name: 'Products', href: '/shop/dashboard/products', icon: ShoppingBag },
+    { name: 'Inventory', href: '/shop/dashboard/inventory', icon: Package },
   ],
   DELIVERY_PARTNER: [
     { name: 'Dashboard', href: '/delivery/dashboard', icon: LayoutDashboard },
