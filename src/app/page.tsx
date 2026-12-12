@@ -159,6 +159,7 @@ export default function HomePage() {
 
   const isShopOwner = isAuthenticated && (user.role === 'SHOP_OWNER' || user.role === 'SHOP_STAFF');
   const isDelivery  = isAuthenticated && user.role === 'DELIVERY_PARTNER';
+  const isAdmin     = isAuthenticated && user.role === 'ADMIN';
 
   const toggleFavorite = (id: string) => {
     setFavorites((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -205,7 +206,12 @@ export default function HomePage() {
               <ShoppingBag className="w-4 h-4" /> My Deliveries
             </Link>
           )}
-          {isAuthenticated && !isShopOwner && !isDelivery && (
+          {isAdmin && (
+            <Link href="/admin" className="text-slate-600 hover:text-slate-900 hover:bg-slate-100 px-4 py-2 rounded-full text-sm font-medium transition-colors">
+              Admin Dashboard
+            </Link>
+          )}
+          {isAuthenticated && !isShopOwner && !isDelivery && !isAdmin && (
             <Link href="/orders/101" className="text-slate-600 hover:text-slate-900 hover:bg-slate-100 px-4 py-2 rounded-full text-sm font-medium transition-colors">
               My Orders
             </Link>

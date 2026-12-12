@@ -23,6 +23,8 @@ export default function ForbiddenPage() {
     dashboardPath = '/shop/dashboard';
   } else if (user?.role === 'DELIVERY_PARTNER') {
     dashboardPath = '/delivery/dashboard';
+  } else if (user?.role === 'ADMIN') {
+    dashboardPath = '/admin';
   } else if (user?.role === 'CUSTOMER') {
     dashboardPath = '/home'; // or whatever the main customer route is
   }
